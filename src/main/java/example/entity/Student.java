@@ -1,9 +1,8 @@
+
 package example.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -18,35 +17,43 @@ public class Student {
     @NotNull(message = "Student ID is required")
     @Min(value = 1, message = "Student ID must be greater than 0")
     @Column(name = "student_id")
-    private Integer studentId;
+    private Long studentId;
 
     @NotBlank(message = "Student name cannot be empty")
-    @Size(max = 250, message = "Student name cannot be longer than 250 characters")
+    @Size(max = 250)
     @Column(nullable = false, length = 250)
     private String name;
 
     @NotBlank(message = "Email cannot be empty")
     @Email(message = "Enter a valid email address")
-    @Size(max = 250, message = "Email cannot be longer than 250 characters")
+    @Size(max = 250)
     @Column(nullable = false, unique = true, length = 250)
     private String email;
 
-    @Size(max = 15, message = "Phone number cannot be longer than 15 characters")
+    @Size(max = 15)
     @Column(length = 15)
     private String phone;
 
-    @Size(max = 250, message = "Department cannot be longer than 250 characters")
+    @Size(max = 250)
     @Column(length = 250)
     private String department;
+
+    @JsonIgnore
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "user_id",
+            unique = true
+    )
+    private User user;
 
     public Student() {
     }
 
-    public Integer getStudentId() {
+    public Long getStudentId() {
         return studentId;
     }
 
-    public void setStudentId(Integer studentId) {
+    public void setStudentId(Long studentId) {
         this.studentId = studentId;
     }
 
@@ -80,5 +87,13 @@ public class Student {
 
     public void setDepartment(String department) {
         this.department = department;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

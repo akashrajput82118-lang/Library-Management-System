@@ -18,10 +18,10 @@ public interface IssuedBookRepository extends JpaRepository<IssuedBook, Integer>
 
     List<IssuedBook> findByStatusOrderByIssueIdDesc(String status);
 
-    List<IssuedBook> findByStudentIdOrderByIssueIdDesc(Integer studentId);
+    List<IssuedBook> findByStudentIdOrderByIssueIdDesc(Long studentId);
 
     List<IssuedBook> findByStudentIdAndStatusOrderByIssueIdDesc(
-            Integer studentId, String status);
+            Long studentId, String status);
 
     long countByStatus(String status);
 
@@ -29,24 +29,16 @@ public interface IssuedBookRepository extends JpaRepository<IssuedBook, Integer>
 
     long countByBookIdAndStatus(Integer bookId, String status);
 
-    long countByStudentIdAndStatus(Integer studentId, String status);
+    long countByStudentIdAndStatus(Long studentId, String status);
 
     boolean existsByBookId(Integer bookId);
 
-    boolean existsByStudentId(Integer studentId);
+    boolean existsByStudentId(Long studentId);
 
-    /**
-     * Row-level lock used while returning a book so the same issue cannot be
-     * returned twice by two simultaneous requests.
-     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from IssuedBook i where i.issueId = :id")
     Optional<IssuedBook> findByIdForUpdate(@Param("id") Integer id);
 
-    /**
-     * "Recent activity" = newest issue OR return event. COALESCE lets the
-     * return date win when a book has already come back.
-     */
     @Query("""
             select i from IssuedBook i
             order by coalesce(i.returnDate, i.issueDate) desc, i.issueId desc

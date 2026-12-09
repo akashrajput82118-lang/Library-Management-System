@@ -15,6 +15,6 @@ public record IssueRequest(
 
         @NotNull(message = "Student ID is required")
         @Min(value = 1, message = "Student ID must be greater than 0")
-        Integer studentId
+        Long studentId
 ) {
 }

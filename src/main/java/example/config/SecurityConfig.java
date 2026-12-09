@@ -1,3 +1,4 @@
+
 package example.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -37,6 +38,7 @@ public class SecurityConfig {
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             @Value("${app.cors.allowed-origins}") String allowedOrigins) {
+
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.allowedOrigins = allowedOrigins;
     }
@@ -49,27 +51,37 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration) throws Exception {
+
         return configuration.getAuthenticationManager();
     }
 
     @Bean
     public AuthenticationEntryPoint restAuthenticationEntryPoint(
             ObjectMapper objectMapper) {
+
         return (request, response, authException) -> {
             response.setStatus(401);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            objectMapper.writeValue(response.getOutputStream(),
-                    ApiError.of(401, "Authentication required. Please log in."));
+
+            objectMapper.writeValue(
+                    response.getOutputStream(),
+                    ApiError.of(401, "Authentication required. Please log in.")
+            );
         };
     }
 
     @Bean
-    public AccessDeniedHandler restAccessDeniedHandler(ObjectMapper objectMapper) {
+    public AccessDeniedHandler restAccessDeniedHandler(
+            ObjectMapper objectMapper) {
+
         return (request, response, accessDeniedException) -> {
             response.setStatus(403);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            objectMapper.writeValue(response.getOutputStream(),
-                    ApiError.of(403, "You do not have permission to do that."));
+
+            objectMapper.writeValue(
+                    response.getOutputStream(),
+                    ApiError.of(403, "You do not have permission to do that.")
+            );
         };
     }
 
@@ -82,9 +94,6 @@ public class SecurityConfig {
         http
                 .cors(Customizer.withDefaults())
 
-                // The API is token-based: the JWT travels in the Authorization
-                // header, not in a cookie. Browsers do not attach it
-                // automatically, so CSRF does not apply here.
                 .csrf(csrf -> csrf.disable())
 
                 .sessionManagement(session -> session
@@ -95,16 +104,74 @@ public class SecurityConfig {
                         .accessDeniedHandler(restAccessDeniedHandler))
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/auth/**").authenticated()
-                        .requestMatchers("/api/**").hasRole("ADMIN")
-                        .anyRequest().denyAll())
 
-                .addFilterBefore(jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class)
+                        // Browser preflight requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Public registration and login
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/register",
+                                "/api/auth/login"
+                        ).permitAll()
+
+                        // Public health check
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/health"
+                        ).permitAll()
+
+                        .requestMatchers("/error").permitAll()
+
+                        // Authenticated authentication endpoints
+                        .requestMatchers("/api/auth/**").authenticated()
+
+                        // USER and ADMIN can view books
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/books",
+                                "/api/books/**"
+                        ).hasAnyRole("ADMIN", "USER")
+
+                        // USER can access only their own student profile
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/students/me"
+                        ).hasRole("USER")
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/students/me"
+                        ).hasRole("USER")
+
+                        // USER can view their own issue history
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/issues/me"
+                        ).hasRole("USER")
+
+                        // USER can issue a book to themselves
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/issues/me"
+                        ).hasRole("USER")
+
+                        // USER can return only their own issued books
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/issues/me/*/return"
+                        ).hasRole("USER")
+
+                        // All other APIs are ADMIN-only
+                        .requestMatchers("/api/**").hasRole("ADMIN")
+
+                        .anyRequest().denyAll()
+                )
+
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                )
 
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
@@ -122,18 +189,23 @@ public class SecurityConfig {
                 .toList();
 
         CorsConfiguration configuration = new CorsConfiguration();
+
         configuration.setAllowedOriginPatterns(origins);
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+
         configuration.setAllowedHeaders(
                 List.of("Authorization", "Content-Type", "Accept"));
+
         configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setAllowCredentials(false);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/api/**", configuration);
+
         return source;
     }
 }

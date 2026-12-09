@@ -1,3 +1,4 @@
+
 package example.service;
 
 import example.dto.IssueResponse;
@@ -15,10 +16,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Converts issue entities into API responses without creating one query per
- * row for book and student names.
- */
 @Component
 public class IssueMapper {
 
@@ -39,15 +36,18 @@ public class IssueMapper {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
-        Set<Integer> studentIds = issues.stream()
+        Set<Long> studentIds = issues.stream()
                 .map(IssuedBook::getStudentId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
         Map<Integer, Book> books = bookRepository.findAllById(bookIds).stream()
-                .collect(Collectors.toMap(Book::getBookId, Function.identity()));
+                .collect(Collectors.toMap(
+                        Book::getBookId,
+                        Function.identity()
+                ));
 
-        Map<Integer, Student> students =
+        Map<Long, Student> students =
                 studentRepository.findAllById(studentIds).stream()
                         .collect(Collectors.toMap(
                                 Student::getStudentId,

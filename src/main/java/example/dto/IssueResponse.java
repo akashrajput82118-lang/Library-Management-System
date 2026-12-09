@@ -15,7 +15,7 @@ public record IssueResponse(
         Integer issueId,
         Integer bookId,
         String bookTitle,
-        Integer studentId,
+        Long studentId,
         String studentName,
         LocalDate issueDate,
         LocalDate dueDate,

@@ -25,7 +25,7 @@ public class IssuedBook {
     private Integer bookId;
 
     @Column(name = "student_id", nullable = false)
-    private Integer studentId;
+    private Long studentId;
 
     @Column(name = "issue_date", nullable = false)
     private LocalDate issueDate;
@@ -58,11 +58,11 @@ public class IssuedBook {
         this.bookId = bookId;
     }
 
-    public Integer getStudentId() {
+    public Long getStudentId() {
         return studentId;
     }
 
-    public void setStudentId(Integer studentId) {
+    public void setStudentId(Long studentId) {
         this.studentId = studentId;
     }
 

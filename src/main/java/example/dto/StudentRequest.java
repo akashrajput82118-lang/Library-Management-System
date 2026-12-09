@@ -5,14 +5,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/**
- * Request body for creating/updating a student.
- * No id -> create uses the supplied studentId; update uses the URL id.
- */
 public record StudentRequest(
 
         @Min(value = 1, message = "Student ID must be greater than 0")
-        Integer studentId,
+        Long studentId,
 
         @NotBlank(message = "Student name cannot be empty")
         @Size(max = 250, message = "Student name cannot be longer than 250 characters")

@@ -1,115 +1,87 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import {
-  BooksIcon,
-  DashboardIcon,
-  LogoutIcon,
-  MenuIcon,
-  StudentsIcon,
-  SwapIcon
-} from './Icons'
 
-const navItems = [
-  { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
-  { to: '/books', label: 'Books', icon: BooksIcon },
-  { to: '/students', label: 'Students', icon: StudentsIcon },
-  { to: '/issues', label: 'Issue / Return', icon: SwapIcon }
-]
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import '../styles/role-pages.css'
 
 export default function AppLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { user, logout } = useAuth()
+  const { user, isAdmin, logout } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-
-  useEffect(() => {
-    setSidebarOpen(false)
-  }, [location.pathname])
 
   const handleLogout = async () => {
     await logout()
     navigate('/login', { replace: true })
   }
 
+  const adminLinks = [
+    { to: '/', label: 'Dashboard', end: true },
+    { to: '/books', label: 'Books' },
+    { to: '/students', label: 'Students' },
+    { to: '/issues', label: 'Issue / Return' }
+  ]
+
+  const userLinks = [
+    { to: '/user', label: 'Dashboard', end: true },
+    { to: '/user/books', label: 'Browse Books' },
+    { to: '/user/issues', label: 'My Issues' },
+    { to: '/user/profile', label: 'My Profile' }
+  ]
+
+  const links = isAdmin ? adminLinks : userLinks
+
   return (
-    <div className="app-shell">
-      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <BooksIcon size={24} />
+    <div className="role-layout">
+      <aside className="role-sidebar">
+        <div className="role-brand">
+          <h2>Library System</h2>
+          <span>{isAdmin ? 'Admin Portal' : 'User Portal'}</span>
+        </div>
+
+        <div className="role-user">
+          <div className="role-avatar">
+            {(user || 'U').charAt(0).toUpperCase()}
           </div>
+
           <div>
-            <span className="brand-name">Library</span>
-            <span className="brand-sub">Management System</span>
+            <strong>{user || 'User'}</strong>
+            <small>{isAdmin ? 'Administrator' : 'Library Member'}</small>
           </div>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          <span className="nav-label">Workspace</span>
-          {navItems.map(({ to, label, icon: Icon, end }) => (
+        <nav className="role-nav">
+          {links.map((link) => (
             <NavLink
-              key={to}
-              to={to}
-              end={end}
+              key={link.to}
+              to={link.to}
+              end={link.end}
               className={({ isActive }) =>
-                `nav-link ${isActive ? 'nav-link-active' : ''}`
+                isActive ? 'role-nav-link active' : 'role-nav-link'
               }
             >
-              <Icon size={20} />
-              <span>{label}</span>
+              {link.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="sidebar-footer">
-          <div className="admin-chip">
-            <div className="avatar">
-              {(user || 'A').charAt(0).toUpperCase()}
-            </div>
-            <div className="admin-meta">
-              <strong>{user || 'Administrator'}</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-          <button type="button" className="btn btn-sidebar" onClick={handleLogout}>
-            <LogoutIcon size={18} />
-            Logout
-          </button>
-          <p className="sidebar-note">
-            Data comes live from the LIBRARY_MANAGEMENT MySQL database.
-          </p>
-        </div>
+        <button
+          className="role-logout"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
       </aside>
 
-      {sidebarOpen && (
-        <button
-          type="button"
-          className="sidebar-scrim"
-          aria-label="Close navigation"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      <div className="main-column">
-        <header className="mobile-topbar">
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open navigation"
-          >
-            <MenuIcon />
-          </button>
-          <div className="mobile-brand">
-            <BooksIcon size={20} />
-            <span>Library MS</span>
+      <main className="role-main">
+        <header className="role-topbar">
+          <div>
+            <strong>{isAdmin ? 'Administrator' : 'Member Area'}</strong>
+            <small>Library Management System</small>
           </div>
         </header>
-        <main className="main-content">
+
+        <section className="role-content">
           <Outlet />
-        </main>
-      </div>
+        </section>
+      </main>
     </div>
   )
 }

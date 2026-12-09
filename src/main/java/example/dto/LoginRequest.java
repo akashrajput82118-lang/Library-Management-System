@@ -1,10 +1,13 @@
 package example.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record LoginRequest(
-        @jakarta.validation.constraints.NotBlank(message = "Username is required")
+
+        @NotBlank(message = "Username is required")
         String username,
 
-        @jakarta.validation.constraints.NotBlank(message = "Password is required")
+        @NotBlank(message = "Password is required")
         String password
 ) {
 }

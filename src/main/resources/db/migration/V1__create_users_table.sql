@@ -1,0 +1,18 @@
+
+CREATE TABLE IF NOT EXISTS users (
+
+    user_id BIGINT NOT NULL AUTO_INCREMENT,
+
+    name VARCHAR(100) NOT NULL,
+
+    email VARCHAR(150) NOT NULL UNIQUE,
+
+    password_hash VARCHAR(255) NOT NULL,
+
+    role VARCHAR(30) NOT NULL DEFAULT 'ROLE_USER',
+
+    created_at DATETIME(6) NOT NULL,
+
+    PRIMARY KEY (user_id)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

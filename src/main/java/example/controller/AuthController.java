@@ -1,20 +1,22 @@
+
 package example.controller;
 
 import example.dto.LoginRequest;
 import example.dto.LoginResponse;
 import example.dto.MessageResponse;
+import example.dto.RegisterRequest;
 import example.security.JwtService;
+import example.service.UserService;
+
 import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -24,12 +26,27 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserService userService;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService,
+            UserService userService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.userService = userService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<MessageResponse> register(
+            @Valid @RequestBody RegisterRequest request) {
+
+        userService.registerUser(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new MessageResponse(
+                        "Account registered successfully. Please log in."
+                ));
     }
 
     @PostMapping("/login")
@@ -42,7 +59,9 @@ public class AuthController {
                 )
         );
 
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
+
         String token = jwtService.generateToken(userDetails);
 
         return new LoginResponse(
@@ -54,20 +73,19 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public Map<String, Object> currentAdmin(Authentication authentication) {
+    public Map<String, Object> currentUser(
+            Authentication authentication) {
+
         return Map.of(
                 "username", authentication.getName(),
                 "roles", authentication.getAuthorities()
         );
     }
 
-    /**
-     * JWTs are stateless. Logout is completed by deleting the token in the
-     * browser. This endpoint exists so the client can clear its session in a
-     * predictable way and is kept authenticated.
-     */
     @PostMapping("/logout")
     public ResponseEntity<MessageResponse> logout() {
-        return ResponseEntity.ok(new MessageResponse("Logged out"));
+        return ResponseEntity.ok(
+                new MessageResponse("Logged out")
+        );
     }
 }
